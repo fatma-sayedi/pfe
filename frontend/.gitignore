@@ -1,0 +1,13 @@
+# compiled output
+/dist
+/build
+/tmp
+
+# dependencies
+/node_modules
+package-lock.json
+
+
+
+
+
