@@ -1,0 +1,36 @@
+variables:
+  GIT_DEPTH: "0" 
+  IMAGE_NAME: "backend"
+
+before_script:
+  - echo "Logging into the Docker registry..."
+  - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+
+build:
+  stage: build
+  script:
+    # Build the Docker image and push it to the registry
+    - echo "Building Docker image..."
+    - docker build -t "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" .
+    - echo "Pushing Docker image to registry..."
+    - docker push "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:$CI_COMMIT_SHORT_SHA"
+    - echo "Tagging the image as latest..."
+    - docker tag "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:$CI_COMMIT_SHORT_SHA" "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:latest"
+    - echo "Pushing latest Docker image to registry..."
+    - docker push "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:latest"
+  only:
+    - master
+  tags:
+    - backend
+deploy:
+  stage: deploy
+  script:
+    - docker pull "$CI_REGISTRY/$CI_PROJECT_PATH/$IMAGE_NAME:latest"
+    - echo "Stopping and removing existing containers..."
+    - docker-compose down
+    - echo "Starting containers with docker-compose..."
+    - docker-compose up -d --build 
+  only:
+    - master
+  tags:
+    - backend

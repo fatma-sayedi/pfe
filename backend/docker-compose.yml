@@ -1,0 +1,50 @@
+version: '3'
+services:
+  backend:
+    image: registry.gitlab.com/fatmasayedi/backend/backend:latest 
+    container_name: backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql
+    restart: always
+    networks:
+     mynetwork:
+      ipv4_address: 172.30.0.20
+  mysql:
+    image: mysql:latest
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: mysql
+      MYSQL_DATABASE: backenddb
+      MYSQL_USER: fatma
+      MYSQL_PASSWORD: fatma
+    volumes:
+     - volumedatabase:/var/lib/mysql
+    networks:
+     mynetwork:
+      ipv4_address: 172.30.0.21
+    ports:
+      - "3306:3306"
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "8083:80"
+    depends_on:
+      - mysql
+    restart: always
+    networks:
+      mynetwork:
+        ipv4_address: 172.30.0.22
+networks:
+ mynetwork:
+  driver: bridge
+  ipam:
+     config:
+       - subnet: 172.30.0.0/24
+
+volumes:
+ volumedatabase:
